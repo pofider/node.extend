@@ -607,3 +607,39 @@ test('deep clone; array references are not copied', function (t) {
   t.equal(target.arr2[1] === override.arr2[1], false, 'array reference are equal');
   t.end();
 });
+
+test('prototype pollution: __proto__ key is skipped', function (t) {
+  var payload = JSON.parse('{"__proto__":{"polluted":"yes"},"a":1}');
+
+  var shallow = extend({}, payload);
+  var deepResult = extend(true, {}, payload);
+
+  t.equal({}.polluted, undefined, 'Object.prototype is not polluted');
+  t.equal(Object.getPrototypeOf(shallow), Object.prototype, 'shallow: target prototype is unchanged');
+  t.equal(Object.getPrototypeOf(deepResult), Object.prototype, 'deep: target prototype is unchanged');
+  t.equal(deepResult.a, 1, 'other keys are copied');
+  t.end();
+});
+
+test('prototype pollution: nested __proto__ key is skipped', function (t) {
+  var payload = JSON.parse('{"a":{"b":{"__proto__":{"polluted":"yes"},"c":1}}}');
+
+  var target = extend(true, {}, payload);
+
+  t.equal({}.polluted, undefined, 'Object.prototype is not polluted');
+  t.equal(Object.getPrototypeOf(target.a.b), Object.prototype, 'nested prototype is unchanged');
+  t.equal(target.a.b.c, 1, 'other nested keys are copied');
+  t.end();
+});
+
+test('prototype pollution: constructor and prototype keys are skipped', function (t) {
+  var payload = JSON.parse('{"constructor":{"prototype":{"polluted":"yes"}},"a":{"prototype":{"x":1},"b":2}}');
+
+  var target = extend(true, {}, payload);
+
+  t.equal({}.polluted, undefined, 'Object.prototype is not polluted');
+  t.equal(target.constructor, Object, 'constructor key is not copied');
+  t.equal(Object.prototype.hasOwnProperty.call(target.a, 'prototype'), false, 'prototype key is not copied');
+  t.equal(target.a.b, 2, 'other keys are copied');
+  t.end();
+});
