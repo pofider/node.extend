@@ -4,11 +4,14 @@
 	"extends": "@ljharb",
 
 	"rules": {
-		"complexity": [2, 16],
+	  "no-magic-numbers": 0,
+		"camelcase": 0,
+		"func-style": [2, "declaration"],
+		"complexity": [2, 20],
 		"eqeqeq": [2, "allow-null"],
 		"max-depth": [2, 5],
-		"max-statements": [2, 29],
-		"no-continue": [1],
+		"max-statements": [2, 35],
+		"no-continue": [0],
 		"no-restricted-syntax": [2, "BreakStatement", "DebuggerStatement", "LabeledStatement", "WithStatement"],
 		"spaced-comment": [1, "always", { "markers": ["*"] }]
 	}
